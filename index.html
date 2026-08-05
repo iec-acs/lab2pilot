@@ -165,35 +165,54 @@
     .stage-badge { font-size: .62rem; padding: 4px 6px; border-radius: 20px; background: color-mix(in srgb, var(--accent) 24%, var(--panel)); color: color-mix(in srgb, var(--text) 80%, #000); font-weight: 800; }
 
     .map-panel { min-height: 760px; overflow: hidden; }
-    .map-header { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-    .map-header .title-line { display: flex; gap: 10px; align-items: center; }
+    .map-header { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .map-header .title-line { display: flex; gap: 10px; align-items: center; min-width: min(100%, 320px); }
     .map-header h2 { margin: 0; font-size: 1rem; }
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 16%, transparent); }
-    .search-wrap { position: relative; width: min(300px, 100%); }
+    .map-header .technical-label { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; font-weight: 600; }
+    .status-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 16%, transparent); }
+    .map-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; flex: 1 1 420px; }
+    .physics-status { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 9px; color: var(--muted); background: var(--panel-2); font-size: .67rem; font-weight: 800; white-space: nowrap; }
+    .physics-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+    .physics-status.paused::before { background: var(--accent); }
+    .search-wrap { position: relative; width: min(270px, 100%); }
     .search-wrap input { width: 100%; border: 1px solid var(--line); background: var(--panel-2); border-radius: 10px; padding: 9px 12px 9px 34px; }
     .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-    .map-canvas { position: relative; min-height: 610px; background:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    .map-canvas {
+      position: relative; min-height: 610px; overflow: hidden; isolation: isolate;
+      background:
+        linear-gradient(color-mix(in srgb, var(--line) 72%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--line) 72%, transparent) 1px, transparent 1px);
       background-size: 34px 34px;
       background-position: -1px -1px;
+      cursor: grab;
+      touch-action: none;
+      overscroll-behavior: contain;
+      user-select: none;
     }
-    .map-canvas::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 0 33%, color-mix(in srgb, var(--panel) 55%, transparent) 78%); pointer-events: none; }
-    #navigatorMap { display: block; width: 100%; height: 610px; position: relative; z-index: 2; }
-    .node { cursor: pointer; transition: opacity .2s ease; }
-    .node circle { transition: .2s ease; filter: drop-shadow(0 7px 7px rgba(28,48,80,.16)); }
-    .node:hover circle, .node:focus circle { stroke-width: 4px; }
-    .node text { pointer-events: none; user-select: none; font-weight: 800; fill: white; }
-    .node.sub text { fill: var(--text); font-size: 11px; font-weight: 700; }
-    .node.sub circle { fill: var(--panel); stroke-width: 2px; }
-    .map-link { stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 2; }
-    .map-link.active { stroke: var(--accent); stroke-width: 3; }
+    .map-canvas.is-panning { cursor: grabbing; }
+    .map-canvas::after { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at center, transparent 0 46%, color-mix(in srgb, var(--panel) 36%, transparent) 100%); pointer-events: none; }
+    #navigatorMap { display: block; width: 100%; height: 610px; position: relative; z-index: 2; touch-action: none; }
+    .interaction-surface { fill: transparent; pointer-events: all; }
+    .force-edge { stroke: color-mix(in srgb, var(--muted) 48%, transparent); stroke-width: 1.8; pointer-events: none; vector-effect: non-scaling-stroke; transition: opacity .18s ease, stroke .18s ease, stroke-width .18s ease; }
+    .force-edge.domain-link { stroke-width: 2.4; }
+    .force-edge.active { stroke: var(--accent); stroke-width: 3.2; }
+    .force-node { cursor: grab; outline: none; }
+    .force-node.dragging { cursor: grabbing; }
+    .force-node circle { filter: drop-shadow(0 7px 7px rgba(28,48,80,.16)); transition: stroke-width .16s ease, opacity .16s ease; vector-effect: non-scaling-stroke; }
+    .force-node:hover circle, .force-node:focus-visible circle { stroke-width: 4px; }
+    .force-node text { pointer-events: none; user-select: none; text-anchor: middle; font-weight: 800; }
+    .force-node.center text, .force-node.domain text { fill: white; }
+    .force-node.sub text { fill: var(--text); font-size: 10px; font-weight: 750; }
+    .force-node.sub circle { fill: var(--panel); stroke-width: 2px; }
+    .force-node .node-halo { fill: none; opacity: .18; stroke-width: 1.5; }
+    .force-node.active .node-halo { opacity: .55; stroke: var(--accent); stroke-width: 3; }
     .map-caption { padding: 13px 16px; border-top: 1px solid var(--line); display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: .74rem; }
     .legend { display: flex; flex-wrap: wrap; gap: 10px; }
     .legend-item { display: flex; align-items: center; gap: 5px; }
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .interaction-guide { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     .tooltip {
-      position: fixed; z-index: 50; pointer-events: none; max-width: 260px; opacity: 0; transform: translateY(6px);
+      position: fixed; z-index: 50; pointer-events: none; max-width: 280px; opacity: 0; transform: translateY(6px);
       background: #101826; color: white; border-radius: 10px; padding: 10px 11px; font-size: .72rem; line-height: 1.4; box-shadow: 0 12px 35px rgba(0,0,0,.28);
       transition: opacity .12s ease, transform .12s ease;
     }
@@ -324,12 +343,12 @@
     <section class="intro-strip" aria-labelledby="intro-title">
       <div>
         <h2 id="intro-title">Bridge discovery science to process reality.</h2>
-        <p>Choose a bench process, explore six industrial decision domains, answer study prompts, and generate a first-pass scale-up snapshot. The navigator is designed for graduate students, academic researchers, and industrial collaborators.</p>
+        <p>Choose a bench process, physically explore connected industrial constraints in a draggable force field, answer study prompts, and generate a first-pass scale-up snapshot. The navigator is designed for graduate students, academic researchers, and industrial collaborators.</p>
       </div>
       <div class="intro-stats" aria-label="Tool overview">
         <div class="stat"><strong>6</strong><span>Decision domains</span></div>
         <div class="stat"><strong>24</strong><span>Study prompts</span></div>
-        <div class="stat"><strong>1</strong><span>Exportable report</span></div>
+        <div class="stat"><strong>31</strong><span>Interactive nodes</span></div>
       </div>
     </section>
 
@@ -385,20 +404,32 @@
 
       <section class="panel map-panel" aria-labelledby="map-title">
         <div class="map-header">
-          <div class="title-line"><span class="status-dot"></span><h2 id="map-title">Industrial translation map</h2></div>
-          <div class="search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input id="mapSearch" type="search" placeholder="Search nodes or study prompts…" aria-label="Search map" />
+          <div class="title-line">
+            <span class="status-dot"></span>
+            <div>
+              <h2 id="map-title">Interactive drag-and-pull force-directed graph</h2>
+              <span class="technical-label">Physics-based force-directed network visualization</span>
+            </div>
+          </div>
+          <div class="map-tools">
+            <span class="physics-status" id="physicsStatus" aria-live="polite">Physics active</span>
+            <button class="btn small" type="button" id="motionBtn" title="Pause or resume the force simulation">Pause</button>
+            <button class="btn small" type="button" id="fitGraphBtn" title="Fit the complete graph in the viewport">Fit graph</button>
+            <button class="btn small" type="button" id="resetLayoutBtn" title="Reset node positions and restart the force field">Reset layout</button>
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="mapSearch" type="search" placeholder="Search nodes or study prompts…" aria-label="Search graph" />
+            </div>
           </div>
         </div>
         <div class="map-canvas" id="mapCanvas">
-          <svg id="navigatorMap" viewBox="0 0 900 610" role="img" aria-label="Interactive radial map connecting a bench process to industrial scale-up domains"></svg>
+          <svg id="navigatorMap" viewBox="0 0 900 610" role="img" aria-label="Physics-based force-directed network connecting a bench process to industrial scale-up domains and subtopics"></svg>
           <div class="empty-search" id="emptySearch"><div>No matching nodes. Try a broader term.</div></div>
           <div class="tooltip" id="tooltip" role="status"></div>
         </div>
         <div class="map-caption">
           <div class="legend" id="legend"></div>
-          <div>Click a colored domain to expand its industrial questions. Use <span class="kbd">Tab</span> and <span class="kbd">Enter</span> for keyboard navigation.</div>
+          <div class="interaction-guide"><span>Drag nodes • drag empty space to pan • pinch or scroll to zoom</span><span>Use <span class="kbd">Tab</span> + <span class="kbd">Enter</span> for keyboard navigation.</span></div>
         </div>
       </section>
 
@@ -628,15 +659,25 @@
       activeDomain: "scale",
       completed: JSON.parse(localStorage.getItem("l2p-progress") || "{}"),
       notes: JSON.parse(localStorage.getItem("l2p-notes") || "{}"),
-      search: ""
+      search: "",
+      physicsPaused: false
     };
 
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => [...document.querySelectorAll(sel)];
     const svgNS = "http://www.w3.org/2000/svg";
     const map = $("#navigatorMap");
+    const mapCanvas = $("#mapCanvas");
     const tooltip = $("#tooltip");
     const circumference = 2 * Math.PI * 39;
+    const GRAPH_WIDTH = 900;
+    const GRAPH_HEIGHT = 610;
+    const GRAPH_CENTER = { x: GRAPH_WIDTH / 2, y: GRAPH_HEIGHT / 2 };
+    const graph = {
+      nodes: [], links: [], nodeById: new Map(), nodeEls: new Map(), linkEls: [],
+      viewport: null, alpha: 0, frame: 0, view: { x: 0, y: 0, k: 1 },
+      pointers: new Map(), gesture: null, hasBuilt: false
+    };
 
     function currentProcessName() {
       return state.customName || DATA.processes[state.processKey].name;
@@ -668,23 +709,75 @@
         else line = test;
       });
       if (line) lines.push(line);
-      const start = -((lines.length - 1) * lineHeight) / 2;
-      lines.slice(0, 3).forEach((ln, i) => {
+      const visible = lines.slice(0, 3);
+      const start = -((visible.length - 1) * lineHeight) / 2;
+      visible.forEach((ln, i) => {
         const tspan = svgEl("tspan", { x: 0, dy: i === 0 ? start : lineHeight });
         tspan.textContent = ln;
         textEl.appendChild(tspan);
       });
     }
 
-    function domainPosition(index) {
-      const angle = (-90 + index * 60) * Math.PI / 180;
-      return { x: 450 + Math.cos(angle) * 210, y: 305 + Math.sin(angle) * 210, angle };
+    function seededJitter(index, scale = 1) {
+      const a = Math.sin((index + 1) * 12.9898) * 43758.5453;
+      return ((a - Math.floor(a)) - .5) * scale;
     }
 
-    function renderMap() {
+    function createGraphModel(resetPositions = false) {
+      const previous = new Map(graph.nodes.map(n => [n.id, { x: n.x, y: n.y, vx: n.vx, vy: n.vy }]));
+      const nodes = [];
+      const links = [];
+      const center = {
+        id: "center", type: "center", label: currentProcessName(), radius: 80, mass: 2.7,
+        x: GRAPH_CENTER.x, y: GRAPH_CENTER.y, vx: 0, vy: 0,
+        searchable: `${currentProcessName()} bench process chemistry reaction`
+      };
+      if (!resetPositions && previous.has(center.id)) Object.assign(center, previous.get(center.id));
+      nodes.push(center);
+
+      DATA.domains.forEach((domain, domainIndex) => {
+        const angle = (-90 + domainIndex * 60) * Math.PI / 180;
+        const domainNode = {
+          id: `domain:${domain.id}`, type: "domain", domainId: domain.id, label: domain.name,
+          icon: domain.icon, color: domain.color, radius: 52, mass: 1.8,
+          x: GRAPH_CENTER.x + Math.cos(angle) * 205 + seededJitter(domainIndex, 12),
+          y: GRAPH_CENTER.y + Math.sin(angle) * 205 + seededJitter(domainIndex + 9, 12),
+          vx: 0, vy: 0,
+          searchable: [domain.name, domain.short, domain.description, ...domain.prompts, ...domain.subnodes].join(" ").toLowerCase()
+        };
+        if (!resetPositions && previous.has(domainNode.id)) Object.assign(domainNode, previous.get(domainNode.id));
+        nodes.push(domainNode);
+        links.push({ source: center, target: domainNode, length: 195, strength: .010, type: "domain", domainId: domain.id });
+
+        domain.subnodes.forEach((label, subIndex) => {
+          const fan = (subIndex - 1.5) * .29;
+          const subAngle = angle + fan;
+          const subNode = {
+            id: `sub:${domain.id}:${subIndex}`, type: "sub", domainId: domain.id, promptIndex: subIndex,
+            label, color: domain.color, radius: 29, mass: .85,
+            x: domainNode.x + Math.cos(subAngle) * 112 + seededJitter(subIndex + domainIndex * 4, 8),
+            y: domainNode.y + Math.sin(subAngle) * 112 + seededJitter(subIndex + domainIndex * 7 + 3, 8),
+            vx: 0, vy: 0,
+            searchable: `${label} ${domain.name} ${domain.prompts[subIndex]}`.toLowerCase()
+          };
+          if (!resetPositions && previous.has(subNode.id)) Object.assign(subNode, previous.get(subNode.id));
+          nodes.push(subNode);
+          links.push({ source: domainNode, target: subNode, length: 92, strength: .020, type: "sub", domainId: domain.id });
+        });
+      });
+
+      graph.nodes = nodes;
+      graph.links = links;
+      graph.nodeById = new Map(nodes.map(n => [n.id, n]));
+    }
+
+    function buildForceGraph(resetPositions = false) {
+      cancelAnimationFrame(graph.frame);
+      createGraphModel(resetPositions);
       map.innerHTML = "";
-      const query = state.search.trim().toLowerCase();
-      const active = DATA.domains.find(d => d.id === state.activeDomain);
+      graph.nodeEls.clear();
+      graph.linkEls = [];
+
       const defs = svgEl("defs");
       const grad = svgEl("radialGradient", { id: "centerGrad", cx: "35%", cy: "28%", r: "80%" });
       grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "var(--brand-2)" }));
@@ -692,73 +785,416 @@
       defs.appendChild(grad);
       map.appendChild(defs);
 
-      const ring = svgEl("circle", { cx: 450, cy: 305, r: 208, fill: "none", stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "5 7" });
-      map.appendChild(ring);
+      const surface = svgEl("rect", { class: "interaction-surface", x: 0, y: 0, width: GRAPH_WIDTH, height: GRAPH_HEIGHT, "aria-hidden": "true" });
+      map.appendChild(surface);
+      graph.viewport = svgEl("g", { id: "forceViewport" });
+      const edgeLayer = svgEl("g", { "aria-hidden": "true" });
+      const nodeLayer = svgEl("g");
+      graph.viewport.append(edgeLayer, nodeLayer);
+      map.appendChild(graph.viewport);
 
-      let matchCount = 0;
-      DATA.domains.forEach((d, i) => {
-        const p = domainPosition(i);
-        const matches = !query || [d.name, d.short, d.description, ...d.prompts, ...d.subnodes].join(" ").toLowerCase().includes(query);
-        if (matches) matchCount++;
-        const link = svgEl("line", { x1: 450, y1: 305, x2: p.x, y2: p.y, class: `map-link ${d.id === state.activeDomain ? "active" : ""}`, opacity: matches ? 1 : .10 });
-        map.appendChild(link);
+      graph.links.forEach(link => {
+        const line = svgEl("line", { class: `force-edge ${link.type === "domain" ? "domain-link" : "sub-link"}` });
+        edgeLayer.appendChild(line);
+        graph.linkEls.push({ link, el: line });
       });
 
-      if (active) {
-        const activeIndex = DATA.domains.findIndex(d => d.id === active.id);
-        const p = domainPosition(activeIndex);
-        const tangent = { x: -Math.sin(p.angle), y: Math.cos(p.angle) };
-        active.subnodes.forEach((s, i) => {
-          const offset = (i - 1.5) * 80;
-          const sx = p.x + tangent.x * offset;
-          const sy = p.y + tangent.y * offset;
-          map.appendChild(svgEl("line", { x1: p.x, y1: p.y, x2: sx, y2: sy, class: "map-link active", opacity: .7 }));
-          const g = svgEl("g", { class: "node sub", tabindex: "0", role: "button", "aria-label": `${s}, subtopic of ${active.name}`, transform: `translate(${sx} ${sy})` });
-          const circle = svgEl("circle", { r: 30, stroke: active.color });
-          const txt = svgEl("text", { "text-anchor": "middle", y: 2 });
-          wrapSvgText(txt, s, 11, 12);
-          g.append(circle, txt);
-          const subMatch = !query || s.toLowerCase().includes(query) || active.prompts.join(" ").toLowerCase().includes(query);
-          g.style.opacity = subMatch ? "1" : ".12";
-          g.addEventListener("mouseenter", e => showTooltip(e, `<strong>${s}</strong><br>${active.prompts[i]}`));
-          g.addEventListener("mousemove", moveTooltip);
-          g.addEventListener("mouseleave", hideTooltip);
-          g.addEventListener("focus", e => showTooltip(e, `<strong>${s}</strong><br>${active.prompts[i]}`));
-          g.addEventListener("blur", hideTooltip);
-          g.addEventListener("click", () => scrollToPrompt(i));
-          g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scrollToPrompt(i); } });
-          map.appendChild(g);
+      graph.nodes.forEach(node => {
+        const g = svgEl("g", {
+          class: `force-node ${node.type}`,
+          tabindex: node.type === "center" ? "-1" : "0",
+          role: node.type === "center" ? "img" : "button",
+          "aria-label": nodeAriaLabel(node),
+          "data-node-id": node.id
         });
-      }
+        const halo = svgEl("circle", { class: "node-halo", r: node.radius + (node.type === "center" ? 15 : 9), stroke: node.color || "var(--brand)" });
+        const circleAttrs = { r: node.radius };
+        if (node.type === "center") Object.assign(circleAttrs, { fill: "url(#centerGrad)", stroke: "var(--accent)", "stroke-width": 4 });
+        else if (node.type === "domain") Object.assign(circleAttrs, { fill: node.color, stroke: "var(--panel)", "stroke-width": 3 });
+        else Object.assign(circleAttrs, { fill: "var(--panel)", stroke: node.color, "stroke-width": 2 });
+        const circle = svgEl("circle", circleAttrs);
+        g.append(halo, circle);
 
-      DATA.domains.forEach((d, i) => {
-        const p = domainPosition(i);
-        const matches = !query || [d.name, d.short, d.description, ...d.prompts, ...d.subnodes].join(" ").toLowerCase().includes(query);
-        const g = svgEl("g", { class: "node domain", tabindex: "0", role: "button", "aria-label": `${d.name}: ${d.short}`, transform: `translate(${p.x} ${p.y})`, "data-domain": d.id });
-        const circle = svgEl("circle", { r: d.id === state.activeDomain ? 63 : 56, fill: d.color, stroke: d.id === state.activeDomain ? "var(--accent)" : "var(--panel)", "stroke-width": d.id === state.activeDomain ? 5 : 3 });
-        const icon = svgEl("text", { "text-anchor": "middle", y: -11, "font-size": 18 }); icon.textContent = d.icon;
-        const txt = svgEl("text", { "text-anchor": "middle", y: 13, "font-size": 12 }); wrapSvgText(txt, d.name, 17, 13);
-        g.append(circle, icon, txt);
-        g.style.opacity = matches ? "1" : ".12";
-        g.addEventListener("click", () => selectDomain(d.id));
-        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectDomain(d.id); } });
-        g.addEventListener("mouseenter", e => showTooltip(e, `<strong>${d.name}</strong><br>${d.description}`));
+        if (node.type === "center") {
+          const eyebrow = svgEl("text", { y: -29, "font-size": 9, "letter-spacing": 1.3, opacity: .82 });
+          eyebrow.textContent = "BENCH PROCESS";
+          const name = svgEl("text", { y: 1, "font-size": 16 });
+          wrapSvgText(name, node.label, 20, 17);
+          const hint = svgEl("text", { y: 42, "font-size": 9, opacity: .78 });
+          hint.textContent = "Drag any node";
+          g.append(eyebrow, name, hint);
+        } else if (node.type === "domain") {
+          const icon = svgEl("text", { y: -10, "font-size": 17 });
+          icon.textContent = node.icon;
+          const label = svgEl("text", { y: 13, "font-size": 11.5 });
+          wrapSvgText(label, node.label, 16, 12.5);
+          g.append(icon, label);
+        } else {
+          const label = svgEl("text", { y: 1 });
+          wrapSvgText(label, node.label, 10, 11);
+          g.append(label);
+        }
+
+        g.addEventListener("mouseenter", e => showTooltip(e, tooltipForNode(node)));
         g.addEventListener("mousemove", moveTooltip);
         g.addEventListener("mouseleave", hideTooltip);
-        g.addEventListener("focus", e => showTooltip(e, `<strong>${d.name}</strong><br>${d.description}`));
+        g.addEventListener("focus", e => showTooltip(e, tooltipForNode(node)));
         g.addEventListener("blur", hideTooltip);
-        map.appendChild(g);
+        if (node.type !== "center") {
+          g.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              activateGraphNode(node);
+            }
+          });
+        }
+        nodeLayer.appendChild(g);
+        graph.nodeEls.set(node.id, g);
       });
 
-      const center = svgEl("g", { class: "node center", tabindex: "0", role: "button", "aria-label": `Center process: ${currentProcessName()}`, transform: "translate(450 305)" });
-      const c1 = svgEl("circle", { r: 105, fill: "none", stroke: "var(--brand)", "stroke-width": 1.5, opacity: .25 });
-      const c2 = svgEl("circle", { r: 86, fill: "url(#centerGrad)", stroke: "var(--accent)", "stroke-width": 4 });
-      const bench = svgEl("text", { "text-anchor": "middle", y: -31, "font-size": 10, "letter-spacing": 1.4, opacity: .78 }); bench.textContent = "BENCH PROCESS";
-      const name = svgEl("text", { "text-anchor": "middle", y: 3, "font-size": 17 }); wrapSvgText(name, currentProcessName(), 21, 18);
-      const hint = svgEl("text", { "text-anchor": "middle", y: 45, "font-size": 9, opacity: .78 }); hint.textContent = "Select a domain →";
-      center.append(c1, c2, bench, name, hint); map.appendChild(center);
+      graph.hasBuilt = true;
+      applyViewTransform();
+      updateGraphAppearance();
+      renderGraphPositions();
+      bindGraphInteractions();
+      reheat(1);
+      requestAnimationFrame(() => fitGraph(false));
+    }
 
+    function nodeAriaLabel(node) {
+      if (node.type === "center") return `Center bench process: ${node.label}`;
+      if (node.type === "domain") {
+        const d = DATA.domains.find(x => x.id === node.domainId);
+        return `${d.name}: ${d.short}. Press Enter to open this decision domain.`;
+      }
+      const d = DATA.domains.find(x => x.id === node.domainId);
+      return `${node.label}, subtopic of ${d.name}. Press Enter to open its study prompt.`;
+    }
+
+    function tooltipForNode(node) {
+      if (node.type === "center") return `<strong>${escapeHtml(currentProcessName())}</strong><br>Bench process at the center of the industrial translation network.`;
+      const d = DATA.domains.find(x => x.id === node.domainId);
+      if (node.type === "domain") return `<strong>${d.name}</strong><br>${d.description}<br><em>Drag to pull its connected subtopics.</em>`;
+      return `<strong>${node.label}</strong><br>${d.prompts[node.promptIndex]}`;
+    }
+
+    function activateGraphNode(node) {
+      if (node.type === "domain") selectDomain(node.domainId);
+      if (node.type === "sub") {
+        if (state.activeDomain !== node.domainId) selectDomain(node.domainId);
+        requestAnimationFrame(() => scrollToPrompt(node.promptIndex));
+      }
+    }
+
+    function updateCenterNode() {
+      const node = graph.nodeById.get("center");
+      if (!node) return;
+      node.label = currentProcessName();
+      node.searchable = `${currentProcessName()} bench process chemistry reaction`.toLowerCase();
+      buildForceGraph(false);
+    }
+
+    function updateGraphAppearance() {
+      if (!graph.hasBuilt) return;
+      const query = state.search.trim().toLowerCase();
+      let matchCount = 0;
+      graph.nodes.forEach(node => {
+        const el = graph.nodeEls.get(node.id);
+        const matches = !query || node.searchable.includes(query);
+        if (matches) matchCount++;
+        const active = node.domainId && node.domainId === state.activeDomain;
+        el.style.opacity = matches ? "1" : ".11";
+        el.classList.toggle("active", !!active);
+        const circle = el.querySelectorAll("circle")[1];
+        if (node.type === "domain") {
+          circle.setAttribute("r", active ? 58 : node.radius);
+          circle.setAttribute("stroke", active ? "var(--accent)" : "var(--panel)");
+          circle.setAttribute("stroke-width", active ? 5 : 3);
+        }
+      });
+      graph.linkEls.forEach(({ link, el }) => {
+        const sourceMatch = !query || link.source.searchable.includes(query);
+        const targetMatch = !query || link.target.searchable.includes(query);
+        const active = link.domainId === state.activeDomain;
+        el.classList.toggle("active", active);
+        el.style.opacity = sourceMatch || targetMatch ? (active ? ".95" : ".60") : ".06";
+      });
       $("#emptySearch").style.display = query && matchCount === 0 ? "grid" : "none";
+    }
+
+    function renderGraphPositions() {
+      if (!graph.viewport) return;
+      graph.linkEls.forEach(({ link, el }) => {
+        el.setAttribute("x1", link.source.x.toFixed(2));
+        el.setAttribute("y1", link.source.y.toFixed(2));
+        el.setAttribute("x2", link.target.x.toFixed(2));
+        el.setAttribute("y2", link.target.y.toFixed(2));
+      });
+      graph.nodes.forEach(node => {
+        const el = graph.nodeEls.get(node.id);
+        if (el) el.setAttribute("transform", `translate(${node.x.toFixed(2)} ${node.y.toFixed(2)})`);
+      });
+    }
+
+    function stepPhysics() {
+      const alpha = graph.alpha;
+      const nodes = graph.nodes;
+
+      graph.links.forEach(link => {
+        const dx = link.target.x - link.source.x;
+        const dy = link.target.y - link.source.y;
+        const distance = Math.max(Math.hypot(dx, dy), .01);
+        const pull = (distance - link.length) * link.strength * alpha;
+        const fx = dx / distance * pull;
+        const fy = dy / distance * pull;
+        link.source.vx += fx / link.source.mass;
+        link.source.vy += fy / link.source.mass;
+        link.target.vx -= fx / link.target.mass;
+        link.target.vy -= fy / link.target.mass;
+      });
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let distance = Math.hypot(dx, dy);
+          if (distance < .01) { dx = seededJitter(i + j, 1) || .5; dy = seededJitter(i * 3 + j, 1) || .5; distance = Math.hypot(dx, dy); }
+          const ux = dx / distance, uy = dy / distance;
+          const repulsion = Math.min(8, (5200 * alpha) / (distance * distance + 110));
+          a.vx -= ux * repulsion / a.mass;
+          a.vy -= uy * repulsion / a.mass;
+          b.vx += ux * repulsion / b.mass;
+          b.vy += uy * repulsion / b.mass;
+
+          const minimum = a.radius + b.radius + (a.type === "sub" && b.type === "sub" ? 8 : 13);
+          if (distance < minimum) {
+            const overlap = (minimum - distance) * .16 * alpha;
+            a.vx -= ux * overlap / a.mass;
+            a.vy -= uy * overlap / a.mass;
+            b.vx += ux * overlap / b.mass;
+            b.vy += uy * overlap / b.mass;
+          }
+        }
+      }
+
+      nodes.forEach(node => {
+        const centerStrength = node.type === "center" ? .030 : .0018;
+        node.vx += (GRAPH_CENTER.x - node.x) * centerStrength * alpha;
+        node.vy += (GRAPH_CENTER.y - node.y) * centerStrength * alpha;
+        node.vx *= .84;
+        node.vy *= .84;
+        const speed = Math.hypot(node.vx, node.vy);
+        if (speed > 13) { node.vx = node.vx / speed * 13; node.vy = node.vy / speed * 13; }
+        if (!node.dragging) {
+          node.x += node.vx;
+          node.y += node.vy;
+        }
+      });
+
+      graph.alpha *= .986;
+      if (graph.alpha < .004) graph.alpha = 0;
+    }
+
+    function animationLoop() {
+      if (!state.physicsPaused) stepPhysics();
+      renderGraphPositions();
+      if ((!state.physicsPaused && graph.alpha > 0) || graph.gesture?.type === "node") {
+        graph.frame = requestAnimationFrame(animationLoop);
+      } else graph.frame = 0;
+    }
+
+    function reheat(amount = .55) {
+      graph.alpha = Math.max(graph.alpha, amount);
+      if (!state.physicsPaused && !graph.frame) graph.frame = requestAnimationFrame(animationLoop);
+    }
+
+    function setPhysicsPaused(paused) {
+      state.physicsPaused = paused;
+      $("#motionBtn").textContent = paused ? "Resume" : "Pause";
+      $("#physicsStatus").textContent = paused ? "Physics paused" : "Physics active";
+      $("#physicsStatus").classList.toggle("paused", paused);
+      if (!paused) reheat(.45);
+      else if (graph.frame) { cancelAnimationFrame(graph.frame); graph.frame = 0; renderGraphPositions(); }
+    }
+
+    function applyViewTransform() {
+      if (graph.viewport) graph.viewport.setAttribute("transform", `translate(${graph.view.x} ${graph.view.y}) scale(${graph.view.k})`);
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const point = new DOMPoint(clientX, clientY);
+      const matrix = map.getScreenCTM();
+      return matrix ? point.matrixTransform(matrix.inverse()) : { x: clientX, y: clientY };
+    }
+
+    function svgToWorld(point) {
+      return { x: (point.x - graph.view.x) / graph.view.k, y: (point.y - graph.view.y) / graph.view.k };
+    }
+
+    function zoomAt(svgPoint, nextScale) {
+      const scale = Math.min(2.8, Math.max(.42, nextScale));
+      const world = svgToWorld(svgPoint);
+      graph.view.k = scale;
+      graph.view.x = svgPoint.x - world.x * scale;
+      graph.view.y = svgPoint.y - world.y * scale;
+      applyViewTransform();
+    }
+
+    function fitGraph(animate = true) {
+      if (!graph.nodes.length) return;
+      const padding = 52;
+      const minX = Math.min(...graph.nodes.map(n => n.x - n.radius)) - padding;
+      const maxX = Math.max(...graph.nodes.map(n => n.x + n.radius)) + padding;
+      const minY = Math.min(...graph.nodes.map(n => n.y - n.radius)) - padding;
+      const maxY = Math.max(...graph.nodes.map(n => n.y + n.radius)) + padding;
+      const width = Math.max(maxX - minX, 1);
+      const height = Math.max(maxY - minY, 1);
+      const target = {
+        k: Math.min(1.22, Math.max(.42, Math.min(GRAPH_WIDTH / width, GRAPH_HEIGHT / height))),
+        x: 0, y: 0
+      };
+      target.x = GRAPH_CENTER.x - ((minX + maxX) / 2) * target.k;
+      target.y = GRAPH_CENTER.y - ((minY + maxY) / 2) * target.k;
+      if (!animate) {
+        Object.assign(graph.view, target);
+        applyViewTransform();
+        return;
+      }
+      const from = { ...graph.view };
+      const started = performance.now();
+      const duration = 260;
+      function frame(now) {
+        const t = Math.min(1, (now - started) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        graph.view.k = from.k + (target.k - from.k) * eased;
+        graph.view.x = from.x + (target.x - from.x) * eased;
+        graph.view.y = from.y + (target.y - from.y) * eased;
+        applyViewTransform();
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function resetLayout() {
+      graph.view = { x: 0, y: 0, k: 1 };
+      buildForceGraph(true);
+      setPhysicsPaused(false);
+      toast("Force-directed layout reset");
+    }
+
+    function initializePinch() {
+      const points = [...graph.pointers.values()].slice(0, 2);
+      if (points.length < 2) return;
+      const p1 = clientToSvg(points[0].x, points[0].y);
+      const p2 = clientToSvg(points[1].x, points[1].y);
+      const midpoint = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      graph.nodes.forEach(n => n.dragging = false);
+      graph.nodeEls.forEach(el => el.classList.remove("dragging"));
+      graph.gesture = {
+        type: "pinch",
+        startDistance: Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1),
+        startScale: graph.view.k,
+        worldMid: svgToWorld(midpoint)
+      };
+    }
+
+    function bindGraphInteractions() {
+      if (map.dataset.forceBound === "true") return;
+      map.dataset.forceBound = "true";
+
+      map.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        map.setPointerCapture?.(e.pointerId);
+        graph.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType });
+        if (graph.pointers.size >= 2 && e.pointerType === "touch") {
+          initializePinch();
+          return;
+        }
+        const svgPoint = clientToSvg(e.clientX, e.clientY);
+        const nodeElement = e.target.closest?.(".force-node");
+        if (nodeElement) {
+          const node = graph.nodeById.get(nodeElement.dataset.nodeId);
+          const world = svgToWorld(svgPoint);
+          node.dragging = true;
+          node.vx = 0; node.vy = 0;
+          nodeElement.classList.add("dragging");
+          graph.gesture = { type: "node", pointerId: e.pointerId, node, moved: false, startClientX: e.clientX, startClientY: e.clientY, offsetX: node.x - world.x, offsetY: node.y - world.y };
+          reheat(.85);
+        } else {
+          mapCanvas.classList.add("is-panning");
+          graph.gesture = { type: "pan", pointerId: e.pointerId, startPoint: svgPoint, startX: graph.view.x, startY: graph.view.y };
+        }
+      });
+
+      map.addEventListener("pointermove", e => {
+        if (!graph.pointers.has(e.pointerId)) return;
+        e.preventDefault();
+        graph.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType });
+        if (graph.pointers.size >= 2 && e.pointerType === "touch") {
+          if (graph.gesture?.type !== "pinch") initializePinch();
+          const points = [...graph.pointers.values()].slice(0, 2);
+          const p1 = clientToSvg(points[0].x, points[0].y);
+          const p2 = clientToSvg(points[1].x, points[1].y);
+          const midpoint = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+          const distance = Math.max(Math.hypot(p2.x - p1.x, p2.y - p1.y), 1);
+          const nextScale = Math.min(2.8, Math.max(.42, graph.gesture.startScale * distance / graph.gesture.startDistance));
+          graph.view.k = nextScale;
+          graph.view.x = midpoint.x - graph.gesture.worldMid.x * nextScale;
+          graph.view.y = midpoint.y - graph.gesture.worldMid.y * nextScale;
+          applyViewTransform();
+          return;
+        }
+        if (!graph.gesture || graph.gesture.pointerId !== e.pointerId) return;
+        const svgPoint = clientToSvg(e.clientX, e.clientY);
+        if (graph.gesture.type === "node") {
+          const world = svgToWorld(svgPoint);
+          const node = graph.gesture.node;
+          node.x = world.x + graph.gesture.offsetX;
+          node.y = world.y + graph.gesture.offsetY;
+          node.vx = 0; node.vy = 0;
+          if (Math.hypot(e.clientX - graph.gesture.startClientX, e.clientY - graph.gesture.startClientY) > 5) graph.gesture.moved = true;
+          renderGraphPositions();
+          reheat(.75);
+        } else if (graph.gesture.type === "pan") {
+          graph.view.x = graph.gesture.startX + (svgPoint.x - graph.gesture.startPoint.x);
+          graph.view.y = graph.gesture.startY + (svgPoint.y - graph.gesture.startPoint.y);
+          applyViewTransform();
+        }
+      });
+
+      function endPointer(e) {
+        if (!graph.pointers.has(e.pointerId)) return;
+        const gesture = graph.gesture;
+        graph.pointers.delete(e.pointerId);
+        try { map.releasePointerCapture?.(e.pointerId); } catch (_) {}
+        if (gesture?.type === "node" && gesture.pointerId === e.pointerId) {
+          gesture.node.dragging = false;
+          graph.nodeEls.get(gesture.node.id)?.classList.remove("dragging");
+          if (!gesture.moved) activateGraphNode(gesture.node);
+          reheat(.55);
+        }
+        mapCanvas.classList.remove("is-panning");
+        if (graph.pointers.size === 0) graph.gesture = null;
+        else if (gesture?.type === "pinch" && graph.pointers.size === 1) {
+          const [id, p] = [...graph.pointers.entries()][0];
+          graph.gesture = { type: "pan", pointerId: id, startPoint: clientToSvg(p.x, p.y), startX: graph.view.x, startY: graph.view.y };
+          mapCanvas.classList.add("is-panning");
+        }
+      }
+      map.addEventListener("pointerup", endPointer);
+      map.addEventListener("pointercancel", endPointer);
+
+      map.addEventListener("wheel", e => {
+        e.preventDefault();
+        const point = clientToSvg(e.clientX, e.clientY);
+        const factor = Math.exp(-e.deltaY * .0015);
+        zoomAt(point, graph.view.k * factor);
+      }, { passive: false });
+
+      map.addEventListener("dblclick", e => {
+        if (!e.target.closest?.(".force-node")) fitGraph(true);
+      });
     }
 
     function renderLegend() {
@@ -770,15 +1206,17 @@
       const displayName = currentProcessName();
       $("#processSummary").innerHTML = `<strong>${escapeHtml(displayName)}</strong><p>${state.customName ? `Custom center node using the general industrial translation framework. Suggested emphasis: ${base.emphasis.join(", ")}.` : base.summary}</p>`;
       $("#notes").value = state.notes[processStorageKey()] || "";
-      renderMap();
+      if (graph.hasBuilt) updateCenterNode();
+      else buildForceGraph(true);
       renderDetail();
       updateScore();
     }
 
     function selectDomain(id) {
       state.activeDomain = id;
-      renderMap();
+      updateGraphAppearance();
       renderDetail();
+      reheat(.32);
     }
 
     function renderDetail() {
@@ -927,7 +1365,7 @@
     $("#customProcess").addEventListener("keydown", e => {
       if (e.key === "Enter" && e.target.value.trim()) { state.customName = e.target.value.trim(); renderProcess(); toast("Custom center node applied"); }
     });
-    $("#mapSearch").addEventListener("input", e => { state.search = e.target.value; renderMap(); });
+    $("#mapSearch").addEventListener("input", e => { state.search = e.target.value; updateGraphAppearance(); });
     $("#saveNotes").addEventListener("click", () => { state.notes[processStorageKey()] = $("#notes").value; localStorage.setItem("l2p-notes", JSON.stringify(state.notes)); toast("Notes saved in this browser"); });
     $("#clearNotes").addEventListener("click", () => { $("#notes").value = ""; delete state.notes[processStorageKey()]; localStorage.setItem("l2p-notes", JSON.stringify(state.notes)); toast("Notes cleared"); });
     $("#resetProgress").addEventListener("click", () => { state.completed[processStorageKey()] = {}; localStorage.setItem("l2p-progress", JSON.stringify(state.completed)); renderDetail(); updateScore(); toast("Progress reset"); });
@@ -937,9 +1375,12 @@
     $("#glossaryBtn").addEventListener("click", () => $("#glossaryDialog").showModal());
     $("#closeGlossary").addEventListener("click", () => $("#glossaryDialog").close());
     $("#glossaryDialog").addEventListener("click", e => { if (e.target === $("#glossaryDialog")) $("#glossaryDialog").close(); });
+    $("#motionBtn").addEventListener("click", () => setPhysicsPaused(!state.physicsPaused));
+    $("#fitGraphBtn").addEventListener("click", () => fitGraph(true));
+    $("#resetLayoutBtn").addEventListener("click", resetLayout);
     $("#themeBtn").addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next; localStorage.setItem("l2p-theme", next); renderMap();
+      document.documentElement.dataset.theme = next; localStorage.setItem("l2p-theme", next); updateGraphAppearance();
     });
     ["benchMass","targetRate","cycleTime","yieldValue","densityValue","deltaT"].forEach(id => $("#"+id).addEventListener("input", calculateSnapshot));
 
